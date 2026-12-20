@@ -1,0 +1,2 @@
+# busted.yml is the Lua 5.1 standard library plus busted's globals for the specs.
+std = "busted"

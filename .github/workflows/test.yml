@@ -1,0 +1,49 @@
+---
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+# Cancel superseded runs; pushes to main are left to finish, keeping a result per merged commit.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        lua: ["5.1", "5.2", "5.3", "5.4", "jit"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # Lux builds PUC Lua without dlopen, so busted's C dependency (LuaFileSystem) can't load.
+      - if: matrix.lua != 'jit'
+        uses: leafo/gh-actions-lua@32909a2dea0a48c433aec79e7fcd31b4cd55800f  # v13.1.0
+        with:
+          luaVersion: ${{ matrix.lua }}
+          buildCache: false
+      - id: version
+        run: echo "lux=$(awk '$1 == "lux" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+      - uses: lumen-oss/gh-actions-lux@773ed71fc416002ea236b672563368154b7a00fa  # v1.0.2
+        with:
+          version: ${{ steps.version.outputs.lux }}
+      # A fresh tree per job: the Lux cache is shared across the matrix and may hold another job's Lua.
+      - run: |
+          if [ "$LUA" = jit ]; then
+            lx --tree "$RUNNER_TEMP/lux-tree" --lua-version jit test
+          else
+            lx --tree "$RUNNER_TEMP/lux-tree" --lua-dir "$PWD/.lua" --lua-version "$LUA" test
+          fi
+        env:
+          LUA: ${{ matrix.lua }}

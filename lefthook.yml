@@ -1,0 +1,20 @@
+---
+# Run `lefthook install` once after cloning to set up the git hooks.
+pre-commit:
+  parallel: true
+  commands:
+    stylua:
+      glob: "*.lua"
+      run: stylua {staged_files}
+      stage_fixed: true
+    selene:
+      glob: "*.lua"
+      run: selene {staged_files}
+    yamllint:
+      glob: "*.{yml,yaml}"
+      run: uv run --frozen --group lint yamllint --strict {staged_files}
+
+pre-push:
+  commands:
+    test:
+      run: lx test

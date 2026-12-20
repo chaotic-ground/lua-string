@@ -1,0 +1,2 @@
+# Lux's install trees are gitignored and not ours to format or validate.
+exclude = [".lux/**", ".lua/**"]

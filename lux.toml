@@ -1,0 +1,22 @@
+package = "lua-string"
+version = "0.1.0"        # x-release-please-version
+lua = ">=5.1"
+
+[description]
+summary = "Small string helpers Lua lacks: split, trim, replace and more."
+license = "MIT"
+homepage = "https://github.com/chaotic-ground/lua-string"
+
+[source]
+url = "git+https://github.com/chaotic-ground/lua-string"
+
+[build]
+type = "builtin"
+
+[dependencies]
+
+[test_dependencies]
+busted = ">=2.0.0"
+
+[test]
+type = "busted"

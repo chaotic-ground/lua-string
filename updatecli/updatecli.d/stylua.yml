@@ -1,0 +1,56 @@
+---
+name: "build(deps): bump stylua"
+pipelineid: stylua
+
+scms:
+  default:
+    kind: github
+    spec:
+      owner: chaotic-ground
+      repository: lua-string
+      branch: main
+      user: github-actions[bot]
+      email: 41898282+github-actions[bot]@users.noreply.github.com
+
+actions:
+  default:
+    kind: github/pullrequest
+    scmid: default
+    title: 'build(deps): bump stylua from {{ source "current" }} to {{ source "release" }}'
+    spec:
+      labels:
+        - dependencies
+
+sources:
+  release:
+    name: Latest stylua release
+    kind: githubrelease
+    spec:
+      owner: JohnnyMorganz
+      repository: StyLua
+      versionfilter:
+        kind: semver
+    transformers:
+      - trimprefix: v
+  # The pin being replaced, for the title, read from main rather than the bumped branch.
+  current:
+    name: stylua version on main
+    kind: file
+    spec:
+      file: .tool-versions
+      matchpattern: '(?m)^stylua (.*)$'
+    transformers:
+      - findsubmatch:
+          pattern: '(?m)^stylua (.*)$'
+          captureindex: 1
+
+targets:
+  tool-versions:
+    name: 'build(deps): bump stylua to {{ source "release" }}'
+    kind: file
+    scmid: default
+    sourceid: release
+    spec:
+      file: .tool-versions
+      matchpattern: '(?m)^stylua .*$'
+      replacepattern: 'stylua {{ source "release" }}'
